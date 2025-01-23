@@ -115,15 +115,18 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # 제목과 초기화 버튼을 하나의 컨테이너에 배치
-col1, col2 = st.columns([4, 1])
+col1, col2 = st.columns([1, 5])  # 이미지와 제목 비율 조정
 with col1:
-    st.title(f"{ai_icon} {ai_persona}")
+    st.image("https://cdn.hyunbulnews.com/image/logo/toplogo_20241022032246.png", width=80)  # 연꽃 로고 이미지 삽입
 with col2:
-    if st.button("대화 초기화", key="reset_button"):
-        st.session_state.messages = []
-        st.session_state.thread_id = None
-        st.session_state.initialized = False
-        st.rerun()
+    st.markdown("<h1 style='margin-top: 0;'>스님 AI</h1>", unsafe_allow_html=True)  # 제목 표시
+
+# 초기화 버튼 추가
+if st.button("대화 초기화", key="reset_button"):
+    st.session_state.messages = []
+    st.session_state.thread_id = None
+    st.session_state.initialized = False
+    st.rerun()
 
 # 세션 상태 초기화
 if "messages" not in st.session_state:
