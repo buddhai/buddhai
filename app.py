@@ -121,19 +121,11 @@ with header_col1:
 with header_col2:
     st.markdown("<h1 style='text-align: center; margin-top: 10px;'>스님 AI</h1>", unsafe_allow_html=True)  # 제목 중앙 정렬
 with header_col3:
-    if st.button("대화 초기화", key="reset_button"):
+    if st.button("대화 초기화", key="reset_button_header"):  # 버튼 키 변경
         st.session_state.messages = []
         st.session_state.thread_id = None
         st.session_state.initialized = False
         st.rerun()
-
-
-# 초기화 버튼 추가
-if st.button("대화 초기화", key="reset_button"):
-    st.session_state.messages = []
-    st.session_state.thread_id = None
-    st.session_state.initialized = False
-    st.rerun()
 
 # 세션 상태 초기화
 if "messages" not in st.session_state:
