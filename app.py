@@ -37,35 +37,16 @@ user_icon = "🧑🏻‍💻"
 # Streamlit 페이지 설정
 st.set_page_config(page_title="스님 AI", page_icon="🪷", layout="wide")
 
-# 커스텀 CSS 추가
+# 커스텀 CSS 추가 (폰트 적용)
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Brush+Script&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap');
 
-    body {
-        font-family: 'Gowun Dodum', sans-serif;
-        background-color: #f5f0e8;
-        color: #333;
-    }
-
-    .main-container {
-        max-width: 900px;
-        margin: auto;
-        padding: 20px;
-        background-color: #fff9e6;
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    .stChatMessage {
-        font-family: 'Gowun Dodum', sans-serif;
-    }
-
-    .stTextInput > div > div > input {
-        font-size: 1rem;
-        padding: 10px 15px;
-        border-radius: 20px;
-        border: 1px solid #d1c3a6;
+    h1 {
+        font-family: 'Nanum Brush Script', cursive;
+        font-size: 2.5rem;
+        text-align: center;
+        margin-bottom: 0.5rem;
     }
 
     .stButton > button {
@@ -81,54 +62,21 @@ st.markdown("""
         background-color: #6d563d;
         transform: translateY(-2px);
     }
-
-    .header-container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0 20px;
-    }
-
-    .header-title {
-        font-family: 'Nanum Brush Script', cursive;
-        font-size: 2.5rem;
-        margin: 0;
-    }
-
-    .header-logo {
-        width: 80px;
-    }
-
-    .chat-balloon {
-        background-color: #f9f9f9;
-        border: 1px solid #e0e0e0;
-        border-radius: 15px;
-        padding: 15px;
-        margin-bottom: 20px;
-    }
-
-    .user-message {
-        background-color: #e6f3ff;
-        border-color: #b8d3ff;
-    }
-
-    .assistant-message {
-        background-color: #fff4e6;
-        border-color: #f7cfa5;
-    }
 </style>
 """, unsafe_allow_html=True)
 
-# 헤더 섹션
-st.markdown("""
-<div class="header-container">
-    <img src="https://cdn.hyunbulnews.com/image/logo/toplogo_20241022032246.png" alt="Logo" class="header-logo">
-    <h1 class="header-title">스님 AI</h1>
-    <div>
-        <button onclick="location.reload();" class="stButton" style="cursor: pointer;">대화 초기화</button>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+# 제목과 초기화 버튼을 한 행으로 구성
+col1, col2, col3 = st.columns([1, 6, 1])  # 비율 조정
+with col1:
+    st.image("https://cdn.hyunbulnews.com/image/logo/toplogo_20241022032246.png", width=60)  # 로고
+with col2:
+    st.markdown("<h1>스님 AI</h1>", unsafe_allow_html=True)
+with col3:
+    if st.button("대화 초기화", key="reset_button"):
+        st.session_state.messages = []
+        st.session_state.thread_id = None
+        st.session_state.initialized = False
+        st.rerun()
 
 # 세션 상태 초기화
 if "messages" not in st.session_state:
@@ -153,8 +101,9 @@ for message in st.session_state.messages:
     if isinstance(message, dict) and "role" in message and "content" in message:
         avatar = ai_icon if message["role"] == "assistant" else user_icon
         with st.chat_message(message["role"], avatar=avatar):
-            message_style = "assistant-message" if message["role"] == "assistant" else "user-message"
-            st.markdown(f"<div class='chat-balloon {message_style}'>{message['content']}</div>", unsafe_allow_html=True)
+            bg_color = '#e6f3ff' if message["role"] == "user" else '#f9f9f9'
+            border_color = '#b8d3ff' if message["role"] == "user" else '#e0e0e0'
+            st.markdown(f"<div style='background-color: {bg_color}; border: 1px solid {border_color}; border-radius: 10px; padding: 15px; margin-bottom: 20px;'>{message['content']}</div>", unsafe_allow_html=True)
     else:
         logger.warning(f"Unexpected message format: {message}")
 
@@ -166,7 +115,7 @@ if prompt:
     
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user", avatar=user_icon):
-        st.markdown(f"<div class='chat-balloon user-message'>{prompt}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='background-color: #e6f3ff; border: 1px solid #b8d3ff; border-radius: 10px; padding: 15px; margin-bottom: 20px;'>{prompt}</div>", unsafe_allow_html=True)
 
     try:
         client.beta.threads.messages.create(
@@ -205,9 +154,9 @@ if prompt:
                     for char in new_message:
                         full_response += char
                         time.sleep(0.02)
-                        message_placeholder.markdown(f"<div class='chat-balloon assistant-message'>{full_response}▌</div>", unsafe_allow_html=True)
+                        message_placeholder.markdown(f"<div style='background-color: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 10px; padding: 15px; margin-bottom: 20px;'>{full_response}▌</div>", unsafe_allow_html=True)
                     
-                    message_placeholder.markdown(f"<div class='chat-balloon assistant-message'>{full_response}</div>", unsafe_allow_html=True)
+                    message_placeholder.markdown(f"<div style='background-color: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 10px; padding: 15px; margin-bottom: 20px;'>{full_response}</div>", unsafe_allow_html=True)
                     break
                 elif run.status == "failed":
                     st.error("응답 생성에 실패했습니다. 다시 시도해 주세요.")
