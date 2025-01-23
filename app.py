@@ -40,11 +40,10 @@ st.set_page_config(page_title="스님 AI", page_icon="🪷", layout="wide")
 # 커스텀 CSS 추가
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo&display=swap');
-    @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Brush+Script&display=swap');
 
     body {
-        font-family: 'Nanum Myeongjo', serif;
+        font-family: 'Gowun Dodum', sans-serif;
         background-color: #f5f0e8;
         color: #333;
     }
@@ -83,15 +82,21 @@ st.markdown("""
         transform: translateY(-2px);
     }
 
-    .stApp {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 20px;
+    .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 20px;
     }
 
-    .stMarkdown {
-        font-size: 16px;
-        line-height: 1.6;
+    .header-title {
+        font-family: 'Nanum Brush Script', cursive;
+        font-size: 2.5rem;
+        margin: 0;
+    }
+
+    .header-logo {
+        width: 80px;
     }
 
     .chat-balloon {
@@ -114,18 +119,16 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# 제목, 로고, 초기화 버튼 정렬 수정
-header_col1, header_col2, header_col3 = st.columns([1, 5, 1])  # 로고, 제목, 버튼 비율 조정
-with header_col1:
-    st.image("https://cdn.hyunbulnews.com/image/logo/toplogo_20241022032246.png", width=80)  # 로고 이미지
-with header_col2:
-    st.markdown("<h1 style='text-align: center; margin-top: 10px;'>스님 AI</h1>", unsafe_allow_html=True)  # 제목 중앙 정렬
-with header_col3:
-    if st.button("대화 초기화", key="reset_button_header"):  # 버튼 키 변경
-        st.session_state.messages = []
-        st.session_state.thread_id = None
-        st.session_state.initialized = False
-        st.rerun()
+# 헤더 섹션
+st.markdown("""
+<div class="header-container">
+    <img src="https://cdn.hyunbulnews.com/image/logo/toplogo_20241022032246.png" alt="Logo" class="header-logo">
+    <h1 class="header-title">스님 AI</h1>
+    <div>
+        <button onclick="location.reload();" class="stButton" style="cursor: pointer;">대화 초기화</button>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 # 세션 상태 초기화
 if "messages" not in st.session_state:
